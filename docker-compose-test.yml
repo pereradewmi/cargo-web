@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  app:
+    image: fitsair-ops-backend:latest
+    container_name: fitsair-ops-backend
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env
+    networks:
+      - npm_internal
+
+
+networks:
+  npm_internal:
+    external: true

@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone Repository') {
+            steps {
+                git credentialsId: 'github-nimesh',
+                    url: 'https://github.com/fits-nimesh/cargo-web.git',
+                    branch: 'main'
+            }
+        }
+
+        stage('Copy .env') {
+            steps {
+                script {
+                    withCredentials([file(credentialsId: 'cargo_web_env', variable: 'LARAVEL_ENV')]) {
+                        sh 'rm -f .env || true'
+                        sh 'cp "$LARAVEL_ENV" .env'
+                        echo "Using environment file: ${LARAVEL_ENV}"
+                    }
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                script {
+                    def app = docker.build('cargo-web:latest')
+                }
+            }
+        }
+
+        stage('Compose Down') {
+            steps {
+                script {
+                    sh 'docker compose down || true'
+                }
+            }
+        }
+
+        stage('Compose Up') {
+            steps {
+                script {
+                    sh "docker compose up -d"
+                }
+            }
+        }
+
+    }
+}
